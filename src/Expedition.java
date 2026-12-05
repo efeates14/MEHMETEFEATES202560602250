@@ -1,3 +1,5 @@
+import java.util.Random;
+
 public class Expedition {
 
     private char[][] map;
@@ -31,6 +33,7 @@ public class Expedition {
             return false;
         }
 
+
         map = new char[numRows][numCols];
         for (int r = 0; r < numRows; r++) {
             for (int c = 0; c < numCols; c++) {
@@ -38,6 +41,18 @@ public class Expedition {
             }
         }
         map[0][0] = 'S';
+
+        Random rand = new Random(System.currentTimeMillis());
+
+
+        placeRandomly(rand, 'X', numRows, numCols);
+        for (int i = 0; i < 3; i++) {
+            placeRandomly(rand, 'R', numRows, numCols);
+        }
+        for (int i = 0; i < 3; i++) {
+            placeRandomly(rand, 'H', numRows, numCols);
+        }
+        placeRandomly(rand, 'C', numRows, numCols);
 
         rows = numRows;
         cols = numCols;
@@ -50,6 +65,15 @@ public class Expedition {
         moves = 0;
         status = "ACTIVE";
         return true;
+    }
+    private void placeRandomly(Random rand, char symbol, int numRows, int numCols) {
+        int r = rand.nextInt(numRows);
+        int c = rand.nextInt(numCols);
+        while (map[r][c] != '.') {
+            r = rand.nextInt(numRows);
+            c = rand.nextInt(numCols);
+        }
+        map[r][c] = symbol;
     }
 
     public char[][] getMap() {

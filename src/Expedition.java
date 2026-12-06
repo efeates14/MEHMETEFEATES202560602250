@@ -123,8 +123,95 @@ public class Expedition {
         return 100 * collectedRelics + 5 * energy;
     }
 
+    private boolean isActive() {
+        switch (status) {
+            case "ACTIVE":
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public String move(String direction) {
-        return "NOT_ACTIVE";
+        if (!isActive()) {
+            return "NOT_ACTIVE";
+        }
+        if (direction == null) {
+            return "INVALID_COMMAND";
+        }
+
+        int newRow = row;
+        int newCol = column;
+        switch (direction) {
+            case "U":
+                newRow = row - 1;
+                break;
+            case "D":
+                newRow = row + 1;
+                break;
+            case "L":
+                newCol = column - 1;
+                break;
+            case "R":
+                newCol = column + 1;
+                break;
+            default:
+                return "INVALID_COMMAND";
+        }
+
+        //  a move outside the map changes nothing.
+        if (newRow < 0 || newRow >= rows || newCol < 0 || newCol >= cols) {
+            return "BLOCKED";
+        }
+
+        row = newRow;
+        column = newCol;
+        moves++;
+        energy--;
+
+        // no  energy left: defeat, and the tile effect is not applied
+        if (energy == 0) {
+            status = "DEFEAT";
+            return "DEFEAT";
+        }
+
+        char tile = map[row][column];
+        switch (tile) {
+            case 'R':
+                collectedRelics++;
+                map[row][column] = '.';
+                break;
+            case 'H':
+                energy = energy - 2;
+                break;
+            case 'C':
+                energy = energy + 5;
+                if (energy > maxEnergy) {
+                    energy = maxEnergy;
+                }
+                map[row][column] = '.';
+                break;
+            default:
+                break;
+        }
+
+        if (energy <= 0) {
+            energy = 0;
+            status = "DEFEAT";
+            return "DEFEAT";
+        }
+
+        // 7. Reaching the exit ends the game.
+        if (tile == 'X') {
+            if (collectedRelics == requiredRelics) {
+                status = "VICTORY";
+                return "VICTORY";
+            }
+            status = "ABANDONED";
+            return "ABANDONED";
+        }
+
+        return "MOVED";
     }
 
     public String execute(String command) {
@@ -132,6 +219,22 @@ public class Expedition {
     }
 
     public String renderMap() {
-        return "";
+        String result = "";
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (r == row && c == column) {
+                    result = result + '@';
+                } else {
+                    result = result + map[r][c];
+                }
+                if (c < cols - 1) {
+                    result = result + ' ';
+                }
+            }
+            if (r < rows - 1) {
+                result = result + '\n';
+            }
+        }
+        return result;
     }
 }

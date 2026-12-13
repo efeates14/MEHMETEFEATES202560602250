@@ -61,7 +61,7 @@ public class Expedition {
         maxEnergy = 4 * numRows * numCols;
         energy = maxEnergy;
         collectedRelics = 0;
-        requiredRelics = 3;
+        requiredRelics = countTiles(map, 'R', numRows, numCols);
         moves = 0;
         status = "ACTIVE";
         return true;
@@ -75,7 +75,17 @@ public class Expedition {
         }
         map[r][c] = symbol;
     }
-
+    private int countTiles(char[][] grid, char symbol, int numRows, int numCols) {
+        int count = 0;
+        for (int r = 0; r < numRows; r++) {
+            for (int c = 0; c < numCols; c++) {
+                if (grid[r][c] == symbol) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
     public char[][] getMap() {
         char[][] copy = new char[rows][cols];
         for (int r = 0; r < rows; r++) {

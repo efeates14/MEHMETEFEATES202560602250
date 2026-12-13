@@ -33,26 +33,8 @@ public class Expedition {
             return false;
         }
 
-
-        map = new char[numRows][numCols];
-        for (int r = 0; r < numRows; r++) {
-            for (int c = 0; c < numCols; c++) {
-                map[r][c] = '.';
-            }
-        }
-        map[0][0] = 'S';
-
-        Random rand = new Random(System.currentTimeMillis());
-
-
-        placeRandomly(rand, 'X', numRows, numCols);
-        for (int i = 0; i < 3; i++) {
-            placeRandomly(rand, 'R', numRows, numCols);
-        }
-        for (int i = 0; i < 3; i++) {
-            placeRandomly(rand, 'H', numRows, numCols);
-        }
-        placeRandomly(rand, 'C', numRows, numCols);
+        // the MapGenerator helper class creates the new random map
+        map = MapGenerator.generate(numRows, numCols);
 
         rows = numRows;
         cols = numCols;
@@ -61,31 +43,12 @@ public class Expedition {
         maxEnergy = 4 * numRows * numCols;
         energy = maxEnergy;
         collectedRelics = 0;
-        requiredRelics = countTiles(map, 'R', numRows, numCols);
+        requiredRelics = MapGenerator.countTiles(map, 'R', numRows, numCols);
         moves = 0;
         status = "ACTIVE";
         return true;
     }
-    private void placeRandomly(Random rand, char symbol, int numRows, int numCols) {
-        int r = rand.nextInt(numRows);
-        int c = rand.nextInt(numCols);
-        while (map[r][c] != '.') {
-            r = rand.nextInt(numRows);
-            c = rand.nextInt(numCols);
-        }
-        map[r][c] = symbol;
-    }
-    private int countTiles(char[][] grid, char symbol, int numRows, int numCols) {
-        int count = 0;
-        for (int r = 0; r < numRows; r++) {
-            for (int c = 0; c < numCols; c++) {
-                if (grid[r][c] == symbol) {
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
+
     public char[][] getMap() {
         char[][] copy = new char[rows][cols];
         for (int r = 0; r < rows; r++) {
